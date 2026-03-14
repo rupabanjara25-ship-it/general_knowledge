@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gyan Sagar Pro | Ultimate Learning Portal</title>
+    <style>
+        :root { --primary: #2980b9; --success: #27ae60; --danger: #c0392b; --dark: #2c3e50; --light: #f1f2f6; --gold: #f1c40f; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--light); margin: 0; color: var(--dark); }
+        .container { max-width: 1100px; margin: 20px auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+        
+        /* Auth Screen */
+        .auth-card { max-width: 450px; margin: 80px auto; background: white; padding: 40px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        input { width: 100%; padding: 14px; margin: 12px 0; border: 2px solid #eee; border-radius: 10px; font-size: 16px; transition: 0.3s; }
+        input:focus { border-color: var(--primary); outline: none; }
+        
+        /* Dashboard */
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .progress-section { background: #eef2f7; padding: 20px; border-radius: 15px; margin: 20px 0; }
+        .progress-bg { background: #ddd; border-radius: 20px; height: 15px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { background: linear-gradient(90deg, var(--success), #a8e063); height: 100%; width: 0%; transition: 1.5s ease; }
+        
+        /* Category Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 25px; }
+        .card { background: white; border: 2px solid #f1f1f1; padding: 25px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 10px rgba(0,0,0,0.02); }
+        .card:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); background: #f9fbff; }
+        .card h3 { margin: 0; font-size: 16px; color: var(--dark); }
+        .mix-card { background: var(--dark) !important; color: white !important; grid-column: span 2; }
+
+        /* Quiz UI */
+        .option-btn { display: block; width: 100%; text-align: left; margin: 12px 0; padding: 18px; background: #fff; border: 2px solid #eee; border-radius: 12px; cursor: pointer; font-size: 16px; transition: 0.2s; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f0f7ff; }
+        .correct { background: var(--success) !important; color: white; border-color: #1e8449 !important; }
+        .wrong { background: var(--danger) !important; color: white; border-color: #922b21 !important; }
+        
+        #feedback-box { font-size: 22px; font-weight: bold; text-align: center; min-height: 40px; margin: 20px 0; }
+        .btn-main { background: var(--primary); color: white; border: none; padding: 15px 30px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 16px; }
+    </style>
+</head>
+<body>
+
+<div id="auth-page" class="auth-card">
+    <h1 style="color:var(--primary)">🎓 Gyan Sagar Pro</h1>
+    <p>Apna account banayein aur shiksha ka safar shuru karein</p>
+    <input type="text" id="reg-name" placeholder="Pura Naam (Full Name)">
+    <input type="email" id="reg-email" placeholder="Email Address">
+    <button class="btn-main" style="width:100%" onclick="handleAuth()">Start Learning</button>
+</div>
+
+<div id="portal-page" class="container hidden">
+    <div class="header">
+        <div>
+            <h2 id="greet-user" style="margin:0">Namaste!</h2>
+            <small id="user-info"></small>
+        </div>
+        <button onclick="location.reload()" style="background:none; border:none; color:var(--danger); font-weight:bold; cursor:pointer">Logout</button>
+    </div>
+
+    <div class="progress-section">
+        <div style="display:flex; justify-content:space-between">
+            <strong>Weekly Progress Report</strong>
+            <span id="prog-percent">0%</span>
+        </div>
+        <div class="progress-bg"><div id="prog-bar" class="progress-fill"></div></div>
+        <p id="prog-msg" style="margin-top:10px; font-size:14px; color:#666">Pehla test dekar apni bar ko badhayein!</p>
+    </div>
+
+    <div id="dashboard">
+        <h3 style="margin-top:30px">Select a Category to Learn:</h3>
+        <div class="grid" id="cat-grid"></div>
+    </div>
+
+    <div id="view-section" class="hidden">
+        <button onclick="exitToHome()" style="background:#eee; border:none; padding:8px 15px; border-radius:5px; cursor:pointer">⬅ Back to Menu</button>
+        <h1 id="active-cat-name" style="text-align:center; color:var(--primary)">Category</h1>
+
+        <div id="learn-mode">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+                <h3>📖 Knowledge Bank</h3>
+                <button class="btn-main" style="background:var(--success)" onclick="initiateQuiz()">Start Quiz Test</button>
+            </div>
+            <div id="study-material" style="max-height:450px; overflow-y:auto; border:1px solid #eee; padding:20px; border-radius:15px; background:#fafafa"></div>
+        </div>
+
+        <div id="quiz-mode" class="hidden">
+            <div id="feedback-box"></div>
+            <div id="q-box">
+                <p id="q-text" style="font-size:24px; font-weight:600; text-align:center"></p>
+                <div id="opt-grid"></div>
+            </div>
+            <p id="q-progress" style="text-align:right; color:#888; margin-top:20px"></p>
+        </div>
+
+        <div id="result-mode" class="hidden" style="text-align:center">
+            <div id="res-emoji" style="font-size:80px">🎉</div>
+            <h1 id="res-title">Result</h1>
+            <p id="res-desc" style="font-size:20px"></p>
+            <div style="background:#f9f9f9; padding:20px; border-radius:15px; display:inline-block; margin:20px 0">
+                <span id="res-correct" style="color:var(--success); font-weight:bold; font-size:24px">0</span> Sahi | 
+                <span id="res-wrong" style="color:var(--danger); font-weight:bold; font-size:24px">0</span> Galat
+            </div><br>
+            <button class="btn-main" onclick="exitToHome()">Back to Dashboard</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mega Database
+const masterData = {
+    "History": [
+    {q: "Who was the first President of India?", a: "Rajendra Prasad", ops: ["Rajendra Prasad", "Nehru", "Modi", "Azad"]},
+        {q: "Who was the first Prime Minister of India?", a: "Jawaharlal Nehru", ops: ["Jawaharlal Nehru", "Indira Gandhi", "Patel", "Shastri"]},
+        {q: "In which year did India get independence?", a: "1947", ops: ["1942", "1947", "1950", "1935"]},
+        {q: "Who is known as the Father of the Nation in India?", a: "Mahatma Gandhi", ops: ["Bose", "Gandhi", "Nehru", "Ambedkar"]},
+        {q: "Who discovered India by sea route?", a: "Vasco da Gama", ops: ["Columbus", "Vasco da Gama", "Magellan", "Cook"]},
+        {q: "In which year did the First World War start?", a: "1914", ops: ["1914", "1918", "1939", "1912"]},
+        {q: "In which year did the Second World War start?", a: "1939", ops: ["1939", "1945", "1914", "1940"]},
+        {q: "Who built the Taj Mahal?", a: "Shah Jahan", ops: ["Akbar", "Humayun", "Shah Jahan", "Aurangzeb"]},
+        {q: "Who was the founder of the Mughal Empire in India?", a: "Babur", ops: ["Babur", "Akbar", "Ghazni", "Ghori"]},
+        {q: "Who was the last Mughal emperor?", a: "Bahadur Shah Zafar", ops: ["Aurangzeb", "Akbar II", "Bahadur Shah Zafar", "Farrukhsiyar"]},
+        {q: "Who was known as the Iron Man of India?", a: "Sardar Vallabhbhai Patel", ops: ["Patel", "Bose", "Tilak", "Lajpat Rai"]},
+        {q: "Who wrote the Indian national anthem?", a: "Rabindranath Tagore", ops: ["Bankim Chandra", "Tagore", "Ghalib", "Premchand"]},
+        {q: "Which movement was started by Mahatma Gandhi in 1942?", a: "Quit India Movement", ops: ["Non-Cooperation", "Civil Disobedience", "Quit India Movement", "Khilafat"]},
+        {q: "Who was the first woman Prime Minister of India?", a: "Indira Gandhi", ops: ["Pratibha Patil", "Indira Gandhi", "Sarojini Naidu", "Sushma Swaraj"]},
+        {q: "Who founded the Maurya Empire?", a: "Chandragupta Maurya", ops: ["Ashoka", "Chandragupta Maurya", "Bindusara", "Harsha"]},
+        {q: "Who was the teacher of Chandragupta Maurya?", a: "Chanakya", ops: ["Chanakya", "Vashishta", "Dronacharya", "Valmiki"]},
+        {q: "Who wrote Arthashastra?", a: "Chanakya", ops: ["Chanakya", "Kalidasa", "Aryabhata", "Megasthenes"]},
+        {q: "Who was the first Governor-General of independent India?", a: "C. Rajagopalachari", ops: ["Mountbatten", "C. Rajagopalachari", "Nehru", "Rajendra Prasad"]},
+        {q: "Who was the first Governor-General of India under British rule?", a: "Warren Hastings", ops: ["Dalhousie", "Warren Hastings", "Curzon", "Canning"]},
+        {q: "In which year did the Revolt of 1857 happen?", a: "1857", ops: ["1857", "1757", "1947", "1885"]},
+        {q: "Who was the leader of the 1857 revolt in Jhansi?", a: "Rani Lakshmi Bai", ops: ["Begum Hazrat Mahal", "Rani Lakshmi Bai", "Nana Saheb", "Tatya Tope"]},
+        {q: "Who started the Non-Cooperation Movement?", a: "Mahatma Gandhi", ops: ["Gandhi", "Bose", "Nehru", "Bhagat Singh"]},
+        {q: "Which empire built the Red Fort?", a: "Mughal Empire", ops: ["Mughal Empire", "Maratha Empire", "British", "Khilji"]},
+        {q: "Who was known as Sher Shah Suri?", a: "Founder of the Sur Empire", ops: ["Babur's son", "Founder of the Sur Empire", "Akbar's General", "None"]},
+        {q: "Who built the Qutub Minar?", a: "Qutb-ud-din Aibak", ops: ["Iltutmish", "Aibak", "Alauddin Khilji", "Balban"]},
+        {q: "Who was the first Mughal emperor?", a: "Babur", ops: ["Babur", "Humayun", "Akbar", "Jahangir"]},
+        {q: "Who succeeded Babur?", a: "Humayun", ops: ["Akbar", "Humayun", "Kamran", "Sher Shah"]},
+        {q: "Who was the son of Akbar?", a: "Jahangir", ops: ["Salim/Jahangir", "Shah Jahan", "Murad", "Danyal"]},
+        {q: "Who was the son of Jahangir?", a: "Shah Jahan", ops: ["Aurangzeb", "Shah Jahan", "Khurram", "Dara Shikoh"]},
+        {q: "Who was the son of Shah Jahan?", a: "Aurangzeb", ops: ["Aurangzeb", "Dara Shikoh", "Shuja", "Murad"]},
+        {q: "Which war ended Napoleon’s rule?", a: "Battle of Waterloo", ops: ["Leipzig", "Waterloo", "Trafalgar", "Austerlitz"]},
+        {q: "Who was the first man to reach the South Pole?", a: "Roald Amundsen", ops: ["Scott", "Amundsen", "Peary", "Byrd"]},
+        {q: "Who was the first man to reach the North Pole?", a: "Robert Peary", ops: ["Amundsen", "Peary", "Cook", "Nansen"]},
+        {q: "Which civilization built the pyramids?", a: "Egyptian Civilization", ops: ["Mesopotamian", "Egyptian", "Indus", "Mayan"]},
+        {q: "Who was the famous queen of Egypt?", a: "Cleopatra", ops: ["Nefertiti", "Cleopatra", "Hatshepsut", "Isis"]},
+        {q: "Who was the first emperor of Rome?", a: "Augustus", ops: ["Julius Caesar", "Augustus", "Nero", "Tiberius"]},
+        {q: "Who discovered America?", a: "Christopher Columbus", ops: ["Columbus", "Vasco da Gama", "Amerigo Vespucci", "Cabot"]},
+        {q: "In which year was the United Nations founded?", a: "1945", ops: ["1919", "1945", "1950", "1948"]},
+        {q: "Who led Germany during World War II?", a: "Adolf Hitler", ops: ["Bismarck", "Hitler", "Kaiser Wilhelm", "Rommel"]},
+        {q: "Who was the President of the USA during World War II?", a: "Franklin D. Roosevelt", ops: ["Lincoln", "Roosevelt", "Truman", "Kennedy"]},
+        {q: "Which country started World War I?", a: "Austria-Hungary", ops: ["Germany", "Austria-Hungary", "Serbia", "Russia"]},
+        {q: "Who assassinated Archduke Franz Ferdinand?", a: "Gavrilo Princip", ops: ["Princip", "Hitler", "Mussolini", "Stalin"]},
+        {q: "Which wall divided Germany?", a: "Berlin Wall", ops: ["Great Wall", "Berlin Wall", "Western Wall", "Iron Curtain"]},
+        {q: "In which year did the Berlin Wall fall?", a: "1989", ops: ["1989", "1991", "1985", "1990"]},
+        {q: "Who founded the Gupta Empire?", a: "Sri Gupta", ops: ["Chandragupta I", "Sri Gupta", "Samudragupta", "Kumargupta"]},
+        {q: "Who was the most famous ruler of the Gupta Empire?", a: "Chandragupta II", ops: ["Sri Gupta", "Vikramaditya/Chandragupta II", "Skandagupta", "Vishnugupta"]},
+        {q: "Which king converted to Buddhism after the Kalinga War?", a: "Ashoka", ops: ["Chandragupta", "Ashoka", "Bindusara", "Kanishka"]},
+        {q: "Which empire ruled India before the Mughals?", a: "Delhi Sultanate", ops: ["Gupta", "Delhi Sultanate", "Maratha", "Chola"]},
+        {q: "Who founded the Delhi Sultanate?", a: "Qutb-ud-din Aibak", ops: ["Iltutmish", "Aibak", "Balban", "Razia"]},
+        {q: "Which famous university existed in ancient India?", a: "Nalanda University", ops: ["Nalanda", "Oxford", "Takshashila", "Both A & C"]}
+    ],
+    "Geography": [
+    {q: "Largest continent?", a: "Asia", ops: ["Africa", "Asia", "Europe", "North America"]},
+        {q: "Smallest continent?", a: "Australia", ops: ["Australia", "Europe", "Antarctica", "South America"]},
+        {q: "Longest river in the world?", a: "Nile", ops: ["Amazon", "Nile", "Ganga", "Yangtze"]},
+        {q: "Highest mountain in the world?", a: "Mount Everest", ops: ["K2", "Mount Everest", "Kanchenjunga", "Lhotse"]},
+        {q: "Largest ocean?", a: "Pacific Ocean", ops: ["Atlantic", "Pacific Ocean", "Indian", "Arctic"]},
+        {q: "Capital of India?", a: "New Delhi", ops: ["Mumbai", "New Delhi", "Kolkata", "Chennai"]},
+        {q: "Largest desert in the world?", a: "Sahara Desert", ops: ["Gobi", "Thar", "Sahara Desert", "Kalahari"]},
+        {q: "Coldest continent?", a: "Antarctica", ops: ["Antarctica", "Europe", "Asia", "North America"]},
+        {q: "Hottest continent?", a: "Africa", ops: ["Asia", "Australia", "Africa", "South America"]},
+        {q: "Largest country by area?", a: "Russia", ops: ["China", "USA", "Russia", "Canada"]},
+        {q: "Smallest country in the world?", a: "Vatican City", ops: ["Vatican City", "Monaco", "Maldives", "Malta"]},
+        {q: "River Ganga starts from?", a: "Gangotri Glacier", ops: ["Yamunotri", "Gangotri Glacier", "Mansarovar", "Alkapuri"]},
+        {q: "Capital of Japan?", a: "Tokyo", ops: ["Seoul", "Beijing", "Tokyo", "Kyoto"]},
+        {q: "Capital of USA?", a: "Washington DC", ops: ["New York", "Washington DC", "Los Angeles", "Chicago"]},
+        {q: "Longest river in India?", a: "Ganga", ops: ["Yamuna", "Godavari", "Ganga", "Narmada"]},
+        {q: "Highest waterfall in the world?", a: "Angel Falls", ops: ["Niagara", "Angel Falls", "Victoria", "Iguazu"]},
+        {q: "Largest island?", a: "Greenland", ops: ["Greenland", "New Guinea", "Borneo", "Madagascar"]},
+        {q: "Deepest ocean trench?", a: "Mariana Trench", ops: ["Java Trench", "Mariana Trench", "Tonga Trench", "Puerto Rico"]},
+        {q: "Capital of UK?", a: "London", ops: ["Paris", "London", "Berlin", "Dublin"]},
+        {q: "Capital of China?", a: "Beijing", ops: ["Shanghai", "Beijing", "Hong Kong", "Guangzhou"]},
+        {q: "Largest lake in the world?", a: "Caspian Sea", ops: ["Superior", "Caspian Sea", "Victoria", "Baikal"]},
+        {q: "Largest delta in the world?", a: "Sundarbans", ops: ["Nile Delta", "Sundarbans", "Amazon Delta", "Mississippi"]},
+        {q: "Capital of France?", a: "Paris", ops: ["Lyon", "Paris", "Marseille", "Nice"]},
+        {q: "Capital of Germany?", a: "Berlin", ops: ["Berlin", "Munich", "Frankfurt", "Hamburg"]},
+        {q: "Capital of Canada?", a: "Ottawa", ops: ["Toronto", "Vancouver", "Ottawa", "Montreal"]},
+        {q: "Largest rainforest?", a: "Amazon", ops: ["Congo", "Amazon", "Daintree", "Southeast Asian"]},
+        {q: "Tallest volcano?", a: "Mauna Loa", ops: ["Mauna Loa", "Etna", "Fuji", "Vesuvius"]},
+        {q: "Capital of Italy?", a: "Rome", ops: ["Milan", "Rome", "Venice", "Florence"]},
+        {q: "Capital of Australia?", a: "Canberra", ops: ["Sydney", "Melbourne", "Canberra", "Perth"]},
+        {q: "Capital of Russia?", a: "Moscow", ops: ["St. Petersburg", "Moscow", "Kazan", "Sochi"]},
+        {q: "Tropic of Cancer passes through?", a: "India", ops: ["India", "Brazil", "Australia", "USA"]},
+        {q: "Largest river island?", a: "Majuli", ops: ["Majuli", "Marajo", "Bananal", "Tidore"]},
+        {q: "Capital of Nepal?", a: "Kathmandu", ops: ["Pokhara", "Kathmandu", "Lalitpur", "Bhaktapur"]},
+        {q: "Capital of Bangladesh?", a: "Dhaka", ops: ["Chittagong", "Dhaka", "Sylhet", "Rajshahi"]},
+        {q: "Capital of Sri Lanka?", a: "Colombo", ops: ["Kandy", "Colombo", "Galle", "Jaffna"]},
+        {q: "Longest mountain range?", a: "Andes", ops: ["Himalayas", "Andes", "Rockies", "Alps"]},
+        {q: "Largest gulf?", a: "Gulf of Mexico", ops: ["Persian Gulf", "Gulf of Mexico", "Gulf of Alaska", "Gulf of Aden"]},
+        {q: "Capital of Spain?", a: "Madrid", ops: ["Barcelona", "Madrid", "Valencia", "Seville"]},
+        {q: "Capital of Thailand?", a: "Bangkok", ops: ["Bangkok", "Phuket", "Chiang Mai", "Pattaya"]},
+        {q: "Capital of UAE?", a: "Abu Dhabi", ops: ["Dubai", "Abu Dhabi", "Sharjah", "Ajman"]},
+        {q: "Capital of Pakistan?", a: "Islamabad", ops: ["Karachi", "Lahore", "Islamabad", "Peshawar"]},
+        {q: "Largest peninsula?", a: "Arabian Peninsula", ops: ["Indian Peninsula", "Arabian Peninsula", "Balkan", "Iberian"]},
+        {q: "Largest bay?", a: "Bay of Bengal", ops: ["Hudson Bay", "Bay of Bengal", "Baffin Bay", "Bay of Biscay"]},
+        {q: "Capital of Turkey?", a: "Ankara", ops: ["Istanbul", "Ankara", "Izmir", "Antalya"]},
+        {q: "Capital of Indonesia?", a: "Jakarta", ops: ["Bali", "Jakarta", "Surabaya", "Bandung"]},
+        {q: "Capital of South Korea?", a: "Seoul", ops: ["Busan", "Seoul", "Incheon", "Daegu"]},
+        {q: "Capital of Egypt?", a: "Cairo", ops: ["Alexandria", "Cairo", "Giza", "Luxor"]},
+        {q: "Largest plateau?", a: "Tibetan Plateau", ops: ["Deccan", "Tibetan Plateau", "Colorado", "Bolivian"]},
+        {q: "Largest river basin?", a: "Amazon Basin", ops: ["Congo Basin", "Amazon Basin", "Ganga Basin", "Mississippi"]},
+        {q: "Largest coral reef?", a: "Great Barrier Reef", ops: ["Belize Reef", "Great Barrier Reef", "Red Sea Reef", "Florida Reef"]}
+    ],
+"Physics": [
+        {q: "What is the SI unit of force?", a: "Newton", ops: ["Joule", "Newton", "Watt", "Pascal"]},
+        {q: "What is the SI unit of work?", a: "Joule", ops: ["Watt", "Joule", "Newton", "Volt"]},
+        {q: "What is the SI unit of power?", a: "Watt", ops: ["Watt", "Ampere", "Ohm", "Pascal"]},
+        {q: "What is the speed of light in a vacuum?", a: "3 × 10⁸ m/s", ops: ["3 × 10⁶ m/s", "3 × 10⁸ m/s", "150,000 m/s", "3 × 10¹⁰ m/s"]},
+        {q: "Which unit is used to measure electric current?", a: "Ampere", ops: ["Volt", "Ohm", "Ampere", "Watt"]},
+        {q: "What is the unit of electrical resistance?", a: "Ohm", ops: ["Ohm", "Pascal", "Hertz", "Coulomb"]},
+        {q: "What is the SI unit of pressure?", a: "Pascal", ops: ["Newton", "Pascal", "Joule", "Volt"]},
+        {q: "What is the unit of frequency?", a: "Hertz", ops: ["Hertz", "Watt", "Ampere", "Ohm"]},
+        {q: "What is the unit of electric charge?", a: "Coulomb", ops: ["Volt", "Ampere", "Coulomb", "Ohm"]},
+        {q: "Who discovered the law of universal gravitation?", a: "Isaac Newton", ops: ["Albert Einstein", "Isaac Newton", "Galileo", "Faraday"]},
+        {q: "Which instrument is used to measure temperature?", a: "Thermometer", ops: ["Barometer", "Thermometer", "Ammeter", "Voltmeter"]},
+        {q: "Which instrument measures atmospheric pressure?", a: "Barometer", ops: ["Barometer", "Hygrometer", "Thermometer", "Odometer"]},
+        {q: "The study of light is called?", a: "Optics", ops: ["Mechanics", "Optics", "Acoustics", "Thermodynamics"]},
+        {q: "The study of motion and forces is?", a: "Mechanics", ops: ["Mechanics", "Acoustics", "Optics", "Electromagnetism"]},
+        {q: "The study of sound is known as?", a: "Acoustics", ops: ["Optics", "Acoustics", "Mechanics", "Biology"]},
+        {q: "Speed is equal to distance divided by?", a: "Time", ops: ["Mass", "Time", "Force", "Weight"]},
+        {q: "The energy an object has due to its motion is?", a: "Kinetic Energy", ops: ["Potential Energy", "Kinetic Energy", "Chemical Energy", "Solar Energy"]},
+        {q: "Energy that is stored in an object is?", a: "Potential Energy", ops: ["Kinetic Energy", "Potential Energy", "Heat Energy", "None"]},
+        {q: "Which mirror is used as a rear-view mirror in vehicles?", a: "Convex mirror", ops: ["Plane mirror", "Concave mirror", "Convex mirror", "None"]},
+        {q: "Which lens is used in a magnifying glass?", a: "Convex lens", ops: ["Concave lens", "Convex lens", "Bifocal lens", "Cylindrical lens"]},
+        {q: "Sound travels fastest in which medium?", a: "Solids", ops: ["Solids", "Liquids", "Gases", "Vacuum"]},
+        {q: "Light travels fastest in which medium?", a: "Vacuum", ops: ["Air", "Water", "Vacuum", "Glass"]},
+        {q: "A device that converts electrical energy into mechanical energy?", a: "Motor", ops: ["Generator", "Motor", "Battery", "Transformer"]},
+        {q: "A device that converts mechanical energy into electrical energy?", a: "Generator", ops: ["Motor", "Generator", "Bulb", "Switch"]},
+        {q: "What is the boiling point of water at sea level?", a: "100°C", ops: ["0°C", "50°C", "100°C", "212°C"]},
+        {q: "What is the freezing point of pure water?", a: "0°C", ops: ["-10°C", "0°C", "32°C", "100°C"]},
+        {q: "Sound cannot travel through which of these?", a: "Vacuum", ops: ["Air", "Water", "Steel", "Vacuum"]},
+        {q: "An echo is produced due to the ______ of sound.", a: "Reflection", ops: ["Refraction", "Absorption", "Reflection", "Transmission"]},
+        {q: "What is the SI unit of time?", a: "Second", ops: ["Minute", "Hour", "Second", "Day"]},
+        {q: "The transfer of heat through direct contact is?", a: "Conduction", ops: ["Convection", "Radiation", "Conduction", "Evaporation"]}
+    ],
+"Chemistry": [
+        {q: "What is the smallest unit of matter?", a: "Atom", ops: ["Molecule", "Atom", "Cell", "Element"]},
+        {q: "What is the center of an atom called?", a: "Nucleus", ops: ["Electron", "Proton", "Nucleus", "Orbit"]},
+        {q: "What is the chemical formula for Water?", a: "H₂O", ops: ["CO₂", "H₂O", "NaCl", "O₂"]},
+        {q: "What is the chemical formula for common Salt?", a: "NaCl", ops: ["KCl", "NaCl", "HCl", "NaOH"]},
+        {q: "Which gas is essential for human breathing?", a: "Oxygen", ops: ["Nitrogen", "Oxygen", "Carbon dioxide", "Hydrogen"]},
+        {q: "Which gas is commonly used in balloons to make them fly?", a: "Helium", ops: ["Oxygen", "Helium", "Nitrogen", "Carbon dioxide"]},
+        {q: "What is the pH of pure water?", a: "7", ops: ["1", "7", "14", "0"]},
+        {q: "An acid turns blue litmus paper into which color?", a: "Red", ops: ["Green", "Yellow", "Red", "Blue"]},
+        {q: "A base turns red litmus paper into which color?", a: "Blue", ops: ["Green", "Blue", "Yellow", "Red"]},
+        {q: "What is the chemical symbol of Gold?", a: "Au", ops: ["Ag", "Gd", "Au", "Fe"]},
+        {q: "What is the chemical symbol of Silver?", a: "Ag", ops: ["Ag", "Si", "Au", "Sl"]},
+        {q: "What is the chemical symbol of Iron?", a: "Fe", ops: ["Ir", "Fe", "In", "Pb"]},
+        {q: "What is the chemical symbol of Sodium?", a: "Na", ops: ["So", "Sd", "Na", "K"]},
+        {q: "What is the hardest natural substance on Earth?", a: "Diamond", ops: ["Gold", "Iron", "Diamond", "Graphite"]},
+        {q: "Rusting of iron requires both oxygen and _____?", a: "Water", ops: ["Oil", "Water", "Nitrogen", "Heat"]},
+        {q: "What is the full form of LPG?", a: "Liquefied Petroleum Gas", ops: ["Liquid Petrol Gas", "Liquefied Petroleum Gas", "Low Pressure Gas", "None"]},
+        {q: "Which acid is found in vinegar?", a: "Acetic acid", ops: ["Citric acid", "Acetic acid", "HCl", "Sulphuric acid"]},
+        {q: "Which acid is present in lemons and oranges?", a: "Citric acid", ops: ["Citric acid", "Acetic acid", "Lactic acid", "Nitric acid"]},
+        {q: "What is the formula for Ozone?", a: "O₃", ops: ["O₂", "O₃", "CO₂", "H₂O"]},
+        {q: "Which gas is used in soft drinks to create fizz?", a: "Carbon dioxide", ops: ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"]},
+        {q: "Who is known for creating the first Periodic Table?", a: "Mendeleev", ops: ["Newton", "Mendeleev", "Dalton", "Einstein"]},
+        {q: "Which metal is liquid at room temperature?", a: "Mercury", ops: ["Iron", "Gold", "Mercury", "Silver"]},
+        {q: "Which is the lightest element in the universe?", a: "Hydrogen", ops: ["Helium", "Hydrogen", "Oxygen", "Lithium"]},
+        {q: "Which acid is found in our stomach to help digestion?", a: "HCl", ops: ["HCl", "Sulphuric acid", "Citric acid", "Nitric acid"]},
+        {q: "Brass is an alloy of copper and _____?", a: "Zinc", ops: ["Tin", "Zinc", "Iron", "Nickel"]}
+    ],
+"Biology": [
+        {q: "What is the study of life called?", a: "Biology", ops: ["Physics", "Biology", "Chemistry", "Geology"]},
+        {q: "What is the smallest living unit of an organism?", a: "Cell", ops: ["Atom", "Cell", "Tissue", "Organ"]},
+        {q: "Who is known as the Father of Biology?", a: "Aristotle", ops: ["Darwin", "Aristotle", "Newton", "Mendel"]},
+        {q: "How many chambers are there in a human heart?", a: "4", ops: ["2", "3", "4", "5"]},
+        {q: "Red color of blood is due to which protein?", a: "Hemoglobin", ops: ["Chlorophyll", "Hemoglobin", "Insulin", "Plasma"]},
+        {q: "Which is the largest organ of the human body?", a: "Skin", ops: ["Liver", "Brain", "Skin", "Heart"]},
+        {q: "Which part of the body protects the brain?", a: "Skull", ops: ["Ribs", "Skull", "Spine", "Pelvis"]},
+        {q: "How many bones are in an adult human body?", a: "206", ops: ["300", "206", "210", "180"]},
+        {q: "Which organ is responsible for pumping blood?", a: "Heart", ops: ["Lungs", "Brain", "Heart", "Kidney"]},
+        {q: "Which gas do humans inhale for survival?", a: "Oxygen", ops: ["Nitrogen", "Oxygen", "Carbon dioxide", "Hydrogen"]},
+        {q: "Which gas do humans exhale during breathing?", a: "Carbon dioxide", ops: ["Oxygen", "Carbon dioxide", "Nitrogen", "Helium"]},
+        {q: "What is the process by which plants make their food?", a: "Photosynthesis", ops: ["Respiration", "Digestion", "Photosynthesis", "Evaporation"]},
+        {q: "Which green pigment in plants absorbs sunlight?", a: "Chlorophyll", ops: ["Hemoglobin", "Chlorophyll", "Carotene", "Xanthophyll"]},
+        {q: "The study of plants is called?", a: "Botany", ops: ["Zoology", "Botany", "Ecology", "Microbiology"]},
+        {q: "The study of animals is called?", a: "Zoology", ops: ["Botany", "Zoology", "Anatomy", "Genetics"]},
+        {q: "What is the normal human body temperature?", a: "37°C", ops: ["40°C", "37°C", "98°C", "30°C"]},
+        {q: "Which vitamin do we get primarily from sunlight?", a: "Vitamin D", ops: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"]},
+        {q: "Who discovered human blood groups?", a: "Karl Landsteiner", ops: ["Aristotle", "Karl Landsteiner", "Newton", "Darwin"]},
+        {q: "Which is the largest living cell in the world?", a: "Ostrich egg", ops: ["Nerve cell", "Ostrich egg", "Bacterial cell", "Human egg"]},
+        {q: "Which is the smallest living cell?", a: "Mycoplasma", ops: ["Virus", "Mycoplasma", "Sperm", "Bacteria"]},
+        {q: "What is the full form of DNA?", a: "Deoxyribonucleic Acid", ops: ["Ribonucleic Acid", "Deoxyribonucleic Acid", "Digital Nuclear Acid", "None"]},
+        {q: "What is the basic unit of heredity?", a: "Gene", ops: ["Cell", "Gene", "Blood", "DNA"]},
+        {q: "Tiny pores on leaves for breathing are called?", a: "Stomata", ops: ["Roots", "Stomata", "Pores", "Veins"]},
+        {q: "Which is the main respiratory organ in humans?", a: "Lungs", ops: ["Heart", "Lungs", "Kidney", "Stomach"]},
+        {q: "Which organ filters waste from our blood?", a: "Kidney", ops: ["Heart", "Lungs", "Kidney", "Stomach"]},
+        {q: "Which enzyme is found in human saliva?", a: "Amylase", ops: ["Pepsin", "Amylase", "Insulin", "Trypsin"]},
+        {q: "What is the main function of Red Blood Cells (RBC)?", a: "Carry oxygen", ops: ["Fight infection", "Carry oxygen", "Clot blood", "Store fat"]},
+        {q: "What is the main function of White Blood Cells (WBC)?", a: "Fight infection", ops: ["Carry oxygen", "Fight infection", "Produce heat", "None"]},
+        {q: "What is the primary function of plant roots?", a: "Absorption", ops: ["Photosynthesis", "Absorption", "Reproduction", "Support only"]},
+        {q: "Which is the reproductive organ of a plant?", a: "Flower", ops: ["Leaf", "Stem", "Flower", "Root"]},
+        {q: "A frog is an example of which group?", a: "Amphibian", ops: ["Reptile", "Amphibian", "Mammal", "Bird"]},
+        {q: "A whale is classified as a?", a: "Mammal", ops: ["Fish", "Mammal", "Reptile", "Amphibian"]},
+        {q: "A snake belongs to which group?", a: "Reptile", ops: ["Mammal", "Bird", "Reptile", "Amphibian"]},
+        {q: "Peacock is the national ____ of India?", a: "Bird", ops: ["Animal", "Bird", "Mammal", "Reptile"]},
+        {q: "Fish breathe through which organ?", a: "Gills", ops: ["Lungs", "Skin", "Gills", "Nose"]},
+        {q: "Where does a honey bee live?", a: "Hive", ops: ["Nest", "Hive", "Den", "Burrow"]},
+        {q: "The study of fungi is called?", a: "Mycology", ops: ["Virology", "Mycology", "Bacteriology", "Phycology"]},
+        {q: "What is the primary cause of viral diseases?", a: "Virus", ops: ["Bacteria", "Virus", "Fungi", "Algae"]},
+        {q: "Malaria is caused by which protozoa?", a: "Plasmodium", ops: ["Amoeba", "Plasmodium", "Bacteria", "Virus"]},
+        {q: "Which insect is the carrier of Malaria?", a: "Mosquito", ops: ["Fly", "Mosquito", "Ant", "Bee"]},
+        {q: "A diet containing all necessary nutrients is a?", a: "Balanced diet", ops: ["Liquid diet", "Balanced diet", "Fast food", "Junk food"]},
+        {q: "What is the average pH of human blood?", a: "7.4", ops: ["5.5", "7.4", "8.5", "6.0"]},
+        {q: "Which hormone controls blood sugar levels?", a: "Insulin", ops: ["Adrenaline", "Insulin", "Thyroxine", "Estrogen"]},
+        {q: "Which is the largest mammal on Earth?", a: "Blue whale", ops: ["Elephant", "Blue whale", "Shark", "Giraffe"]},
+        {q: "Which is the fastest land animal?", a: "Cheetah", ops: ["Lion", "Cheetah", "Horse", "Deer"]},
+        {q: "Which part of the brain is responsible for thinking?", a: "Cerebrum", ops: ["Cerebellum", "Cerebrum", "Medulla", "Spine"]},
+        {q: "The human skeleton provides primarily?", a: "Support", ops: ["Energy", "Support", "Digestion", "Thinking"]},
+        {q: "Plants release oxygen mostly during the?", a: "Day", ops: ["Night", "Day", "Both", "Never"]},
+        {q: "Heartbeat is controlled by a natural?", a: "Pacemaker", ops: ["Battery", "Pacemaker", "Valve", "Nerve"]},
+        {q: "The study of microorganisms is?", a: "Microbiology", ops: ["Microbiology", "Ecology", "Botany", "Zoology"]}
+    ],"Environmental Science": [
+        {q: "What is the study of the environment called?", a: "Environmental Science", ops: ["Biology", "Environmental Science", "Chemistry", "Physics"]},
+        {q: "What is the main source of energy on Earth?", a: "Sun", ops: ["Coal", "Sun", "Electricity", "Moon"]},
+        {q: "Which layer protects us from harmful UV rays?", a: "Ozone layer", ops: ["Troposphere", "Ozone layer", "Core", "Crust"]},
+        {q: "Which gas is the main cause of global warming?", a: "Carbon dioxide", ops: ["Oxygen", "Nitrogen", "Carbon dioxide", "Helium"]},
+        {q: "What is the tree planting day in India called?", a: "Van Mahotsav", ops: ["Diwali", "Van Mahotsav", "Holi", "Environment Day"]},
+        {q: "Evaporation and Condensation are parts of which cycle?", a: "Water cycle", ops: ["Nitrogen cycle", "Water cycle", "Carbon cycle", "Life cycle"]},
+        {q: "Pollution of air is called?", a: "Air pollution", ops: ["Water pollution", "Air pollution", "Soil pollution", "Noise pollution"]},
+        {q: "Pollution caused by industrial waste in rivers is?", a: "Water pollution", ops: ["Water pollution", "Air pollution", "Noise pollution", "Light pollution"]},
+        {q: "What is the chemical formula of the main greenhouse gas?", a: "CO₂", ops: ["O₂", "CO₂", "H₂O", "N₂"]},
+        {q: "The process of cutting down trees on a large scale is?", a: "Deforestation", ops: ["Afforestation", "Deforestation", "Agriculture", "Gardening"]},
+        {q: "The process of growing new trees is?", a: "Afforestation", ops: ["Deforestation", "Afforestation", "Mining", "Urbanization"]},
+        {q: "Energy generated from moving air is?", a: "Wind energy", ops: ["Solar energy", "Wind energy", "Nuclear energy", "Hydropower"]},
+        {q: "Energy generated from the Sun is?", a: "Solar energy", ops: ["Solar energy", "Geothermal", "Wind energy", "Tidal energy"]},
+        {q: "Energy generated from falling water is?", a: "Hydropower", ops: ["Hydropower", "Solar energy", "Wind energy", "Biomass"]},
+        {q: "Which is an example of non-renewable energy?", a: "Coal", ops: ["Solar", "Wind", "Coal", "Water"]},
+        {q: "Which is an example of renewable energy?", a: "Solar", ops: ["Coal", "Petroleum", "Solar", "Natural Gas"]},
+        {q: "Which is the largest rainforest in the world?", a: "Amazon", ops: ["Sundarbans", "Amazon", "Congo", "Daintree"]},
+        {q: "Which gas do plants use for photosynthesis?", a: "Carbon dioxide", ops: ["Oxygen", "Carbon dioxide", "Hydrogen", "Argon"]},
+        {q: "Which gas do plants release for humans to breathe?", a: "Oxygen", ops: ["Carbon dioxide", "Oxygen", "Methane", "Nitrogen"]},
+        {q: "The recycling symbol consists of how many arrows in a triangle?", a: "3 arrows triangle", ops: ["2 arrows", "3 arrows triangle", "4 arrows", "5 arrows"]},
+        {q: "Global warming causes a rise in?", a: "Temperature rise", ops: ["Cold", "Temperature rise", "Oxygen levels", "Rainfall"]},
+        {q: "Acid rain is primarily caused by?", a: "Sulfur dioxide", ops: ["Oxygen", "Sulfur dioxide", "Nitrogen", "Carbon dioxide"]},
+        {q: "Which is considered the cleanest fuel?", a: "Hydrogen", ops: ["Petrol", "Coal", "Hydrogen", "Diesel"]},
+        {q: "The layer of gases around the Earth is called?", a: "Atmosphere", ops: ["Hydrosphere", "Atmosphere", "Lithosphere", "Biosphere"]},
+        {q: "Water that is safe and suitable for drinking is called?", a: "Potable water", ops: ["Sea water", "Potable water", "Distilled water", "Dirty water"]},
+        {q: "An area protected for wildlife is called a?", a: "National park", ops: ["Zoo", "National park", "Factory", "Mall"]},
+        {q: "Give an example of a National Park in India?", a: "Jim Corbett", ops: ["Central Park", "Jim Corbett", "Hyde Park", "Disney World"]},
+        {q: "Jim Corbett and Kaziranga are examples of?", a: "Wildlife sanctuary", ops: ["Hotels", "Wildlife sanctuary", "Cities", "Islands"]},
+        {q: "Tiger is an example of an ______ animal?", a: "Endangered animal", ops: ["Common", "Endangered animal", "Extinct", "Pet"]},
+        {q: "CFC gas is harmful to which atmospheric layer?", a: "Ozone layer", ops: ["Core", "Ozone layer", "Crust", "Ocean"]},
+        {q: "World Earth Day is celebrated on?", a: "22 April", ops: ["1 Jan", "22 April", "15 Aug", "25 Dec"]},
+        {q: "World Environment Day is celebrated on?", a: "5 June", ops: ["5 June", "10 Oct", "2 Oct", "14 Nov"]},
+        {q: "Smoke from factories is a main _____ pollutant?", a: "Air pollutant", ops: ["Water", "Air pollutant", "Noise", "Soil"]},
+        {q: "Waste that can be broken down naturally is?", a: "Biodegradable waste", ops: ["Biodegradable waste", "Plastic", "Glass", "Metal"]},
+        {q: "Waste that cannot be broken down naturally is?", a: "Non-biodegradable", ops: ["Food waste", "Paper", "Non-biodegradable", "Leaves"]},
+        {q: "What is the study of ecosystems called?", a: "Ecology", ops: ["Ecology", "History", "Physics", "Chemistry"]},
+        {q: "Which is an example of an ecosystem?", a: "Forest", ops: ["Computer", "Forest", "Car", "Smartphone"]},
+        {q: "Which group is at the top of the energy pyramid?", a: "Carnivores", ops: ["Plants", "Herbivores", "Carnivores", "Decomposers"]},
+        {q: "In an ecosystem, plants are known as?", a: "Producers", ops: ["Consumers", "Producers", "Decomposers", "Scavengers"]},
+        {q: "Bacteria and Fungi are examples of?", a: "Decomposers", ops: ["Producers", "Consumers", "Decomposers", "Predators"]},
+        {q: "Reuse means to?", a: "Use again", ops: ["Throw away", "Use again", "Burn", "Bury"]},
+        {q: "Reduce means to?", a: "Use less", ops: ["Use more", "Use less", "Keep same", "Forget"]},
+        {q: "What does the 3R rule stand for?", a: "Reduce, Reuse, Recycle", ops: ["Read, Run, Rest", "Reduce, Reuse, Recycle", "Real, Rich, Rare", "None"]}
+    ],
+"Computer Science": [
+        {q: "Which part is known as the Brain of the computer?", a: "CPU", ops: ["CPU", "RAM", "Monitor", "Hard Disk"]},
+        {q: "What is the full form of CPU?", a: "Central Processing Unit", ops: ["Central Processing Unit", "Computer Personal Unit", "Central Program Unit", "Core Processing Unit"]},
+        {q: "What is the basic unit of computer memory?", a: "Byte", ops: ["Bit", "Byte", "Kilogram", "Meter"]},
+        {q: "Which of these is an example of an Input device?", a: "Keyboard", ops: ["Monitor", "Printer", "Keyboard", "Speaker"]},
+        {q: "Which of these is an example of an Output device?", a: "Monitor", ops: ["Monitor", "Mouse", "Keyboard", "Scanner"]},
+        {q: "Which memory is temporary (volatile)?", a: "RAM", ops: ["ROM", "RAM", "Hard Disk", "Pen Drive"]},
+        {q: "Which memory is permanent (non-volatile)?", a: "ROM", ops: ["RAM", "ROM", "Cache", "Virtual Memory"]},
+        {q: "What is the full form of USB?", a: "Universal Serial Bus", ops: ["Universal Serial Bus", "United State Bus", "Universal Smart Board", "Unique Serial Bus"]},
+        {q: "What is the full form of HTML?", a: "HyperText Markup Language", ops: ["HyperText Markup Language", "High Tech Machine Language", "Hyperlink Text Mode", "None"]},
+        {q: "What is the full form of CSS?", a: "Cascading Style Sheets", ops: ["Creative Style Sheets", "Cascading Style Sheets", "Computer Style Syntax", "Color Style Sheets"]},
+        {q: "What is the full form of HTTP?", a: "HyperText Transfer Protocol", ops: ["HyperText Transfer Protocol", "High Transfer Text Process", "Hyperlink Total Path", "None"]},
+        {q: "What is the full form of URL?", a: "Uniform Resource Locator", ops: ["Uniform Resource Locator", "Universal Radio Link", "United Resource Line", "Unique Road Location"]},
+        {q: "Who is considered the founder of the Internet?", a: "Vinton Cerf", ops: ["Bill Gates", "Vinton Cerf", "Mark Zuckerberg", "Steve Jobs"]},
+        {q: "Who invented the Email?", a: "Ray Tomlinson", ops: ["Charles Babbage", "Ray Tomlinson", "Elon Musk", "Tim Berners-Lee"]},
+        {q: "Who was the first computer programmer in history?", a: "Ada Lovelace", ops: ["Ada Lovelace", "Albert Einstein", "Newton", "Bill Gates"]},
+        {q: "Which was the first electronic general-purpose computer?", a: "ENIAC", ops: ["ENIAC", "Macintosh", "IBM PC", "Abacus"]},
+        {q: "What does a computer virus primarily affect?", a: "Programs", ops: ["Screen", "Programs", "Keyboard", "Mouse"]},
+        {q: "Which of these is an Operating System?", a: "Windows", ops: ["Windows", "Chrome", "Google", "Facebook"]},
+        {q: "Which of these is a Web Browser?", a: "Chrome", ops: ["Windows", "Chrome", "Excel", "WhatsApp"]},
+        {q: "Which of these is a Search Engine?", a: "Google", ops: ["Google", "Chrome", "YouTube", "Word"]},
+        {q: "Main data storage device inside a computer?", a: "Hard disk", ops: ["RAM", "Monitor", "Hard disk", "Keyboard"]},
+        {q: "Which is a portable storage device?", a: "Pen drive", ops: ["Hard disk", "Pen drive", "RAM", "CPU"]},
+        {q: "The worldwide network of computers is called?", a: "Internet", ops: ["Website", "Internet", "Intranet", "Software"]},
+        {q: "A website's address (like www.google.com) is its?", a: "URL", ops: ["HTML", "URL", "IP", "CSS"]},
+        {q: "Which of these is a Social Media platform?", a: "Facebook", ops: ["Google", "Facebook", "Amazon", "Netflix"]},
+        {q: "Which of these is a popular Programming Language?", a: "JavaScript", ops: ["Chrome", "JavaScript", "Windows", "Monitor"]},
+        {q: "Which language is used for the structure of a web page?", a: "HTML", ops: ["HTML", "CSS", "Python", "SQL"]},
+        {q: "Which language is used for styling web pages?", a: "CSS", ops: ["HTML", "CSS", "C++", "Java"]},
+        {q: "What is the full form of AI?", a: "Artificial Intelligence", ops: ["Artificial Intelligence", "Actual Intelligence", "Auto Information", "None"]},
+        {q: "A popular language for Data Science and AI?", a: "Python", ops: ["HTML", "CSS", "Python", "PHP"]},
+        {q: "Keyboard shortcut for COPY?", a: "Ctrl + C", ops: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"]},
+        {q: "Keyboard shortcut for PASTE?", a: "Ctrl + V", ops: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"]},
+        {q: "Keyboard shortcut for CUT?", a: "Ctrl + X", ops: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"]},
+        {q: "Keyboard shortcut for UNDO?", a: "Ctrl + Z", ops: ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"]},
+        {q: "Binary number system uses which digits?", a: "0 and 1", ops: ["1 to 10", "0 and 1", "A and B", "All numbers"]},
+        {q: "How many bytes are in 1 Kilobyte (KB)?", a: "1024 bytes", ops: ["1000 bytes", "1024 bytes", "512 bytes", "1024 KB"]},
+        {q: "How many Kilobytes are in 1 Megabyte (MB)?", a: "1024 KB", ops: ["1000 KB", "1024 KB", "1024 MB", "512 KB"]},
+        {q: "How many Megabytes are in 1 Gigabyte (GB)?", a: "1024 MB", ops: ["1000 MB", "1024 MB", "1024 KB", "2048 MB"]},
+        {q: "A laptop is best described as a?", a: "Portable computer", ops: ["Supercomputer", "Portable computer", "Mainframe", "Fixed computer"]},
+        {q: "A famous example of a Supercomputer?", a: "Fugaku", ops: ["Fugaku", "iPhone", "Dell", "HP"]},
+        {q: "What is the name of an Indian Supercomputer?", a: "PARAM", ops: ["PARAM", "ARYA", "SHAKTI", "VIKRAM"]},
+        {q: "Which is an example of Cloud Storage?", a: "Google Drive", ops: ["RAM", "Hard Disk", "Google Drive", "Pen Drive"]},
+        {q: "An organized collection of data is called a?", a: "Database", ops: ["Folder", "Database", "File", "Packet"]},
+        {q: "SQL language is used for?", a: "Database queries", ops: ["Designing web", "Database queries", "Writing emails", "Editing photos"]},
+        {q: "A mistake or error in a computer program is called?", a: "Bug", ops: ["Ant", "Bug", "Worm", "Virus"]},
+        {q: "The process of fixing errors in a program is?", a: "Debugging", ops: ["Coding", "Debugging", "Designing", "Scanning"]},
+        {q: "Which of these is an example of Software?", a: "MS Word", ops: ["Keyboard", "MS Word", "Monitor", "Printer"]},
+        {q: "Which of these is an example of Hardware?", a: "Keyboard", ops: ["Keyboard", "MS Word", "Windows", "Photoshop"]},
+        {q: "What is an Antivirus used for?", a: "Protection from virus", ops: ["Increasing speed", "Protection from virus", "Internet search", "Typing"]},
+        {q: "Who is known as the Father of the Computer?", a: "Charles Babbage", ops: ["Charles Babbage", "Bill Gates", "Albert Einstein", "Isaac Newton"]}
+    ]   , 
+"Medical Science": [
+        {q: "What is the study of medicine called?", a: "Medical Science", ops: ["Medical Science", "Sociology", "Geology", "History"]},
+        {q: "A doctor who specializes in teeth is called?", a: "Dentist", ops: ["Dentist", "Cardiologist", "Pediatrician", "Surgeon"]},
+        {q: "A doctor who treats eye problems is called?", a: "Ophthalmologist", ops: ["Ophthalmologist", "Orthopedic", "Dentist", "Dermatologist"]},
+        {q: "A doctor for heart-related diseases is a?", a: "Cardiologist", ops: ["Neurologist", "Cardiologist", "Pathologist", "Orthopedic"]},
+        {q: "A doctor who treats bone injuries is an?", a: "Orthopedic", ops: ["Pediatrician", "Orthopedic", "Dentist", "Cardiologist"]},
+        {q: "The study of diseases is called?", a: "Pathology", ops: ["Pathology", "Botany", "Pharmacology", "Zoology"]},
+        {q: "A vaccine is used to prevent?", a: "Disease", ops: ["Hunger", "Disease", "Thirst", "Sleep"]},
+        {q: "An injection given directly into the muscle is?", a: "Intramuscular", ops: ["Intravenous", "Intramuscular", "Subcutaneous", "None"]},
+        {q: "An injection given into a vein is?", a: "Intravenous", ops: ["Intravenous", "Intramuscular", "Dermal", "Oral"]},
+        {q: "Blood pressure is measured by which instrument?", a: "Sphygmomanometer", ops: ["Thermometer", "Sphygmomanometer", "Barometer", "Stethoscope"]},
+        {q: "Which disease is related to high blood sugar?", a: "Diabetes", ops: ["Scurvy", "Diabetes", "Anemia", "Malaria"]},
+        {q: "Lack of Vitamin C causes which disease?", a: "Scurvy", ops: ["Rickets", "Scurvy", "Goiter", "Anemia"]},
+        {q: "Lack of Vitamin D causes which bone disease?", a: "Rickets", ops: ["Scurvy", "Rickets", "Diabetes", "Rabies"]},
+        {q: "Lack of iron in the blood causes?", a: "Anemia", ops: ["Goiter", "Anemia", "Scurvy", "Dengue"]},
+        {q: "Lack of iodine in diet causes?", a: "Goiter", ops: ["Goiter", "Rickets", "Anemia", "TB"]},
+        {q: "Malaria is actually caused by which parasite?", a: "Plasmodium", ops: ["Bacteria", "Plasmodium", "Virus", "Fungi"]},
+        {q: "Which insect spreads Malaria?", a: "Mosquito", ops: ["Fly", "Mosquito", "Ant", "Bee"]},
+        {q: "Tuberculosis (TB) primarily affects which organ?", a: "Lungs", ops: ["Stomach", "Lungs", "Brain", "Heart"]},
+        {q: "Rabies is usually spread by?", a: "Dog bite", ops: ["Mosquito", "Dog bite", "Dirty water", "Air"]},
+        {q: "Dengue fever is spread by?", a: "Mosquito", ops: ["Housefly", "Mosquito", "Ticks", "Rat"]},
+        {q: "What do antibiotics fight against?", a: "Bacteria", ops: ["Virus", "Bacteria", "Parasites", "Fungi"]},
+        {q: "Which imaging technique is used to see bones?", a: "X-ray", ops: ["X-ray", "ECG", "Blood test", "MRI"]},
+        {q: "ECG is used to check the activity of which organ?", a: "Heart", ops: ["Brain", "Heart", "Kidney", "Lungs"]},
+        {q: "MRI is primarily used to scan which part?", a: "Body organs", ops: ["Body organs", "Skin only", "Teeth only", "Hair"]},
+        {q: "What is the recommended interval for blood donation?", a: "3 months", ops: ["1 month", "3 months", "1 year", "Weekly"]},
+        {q: "What is considered normal blood pressure?", a: "120/80", ops: ["100/50", "120/80", "150/100", "80/40"]},
+        {q: "What is the normal human body temperature?", a: "37°C", ops: ["40°C", "37°C", "98°C", "30°C"]},
+        {q: "How many main human blood groups are there?", a: "4 (A, B, AB, O)", ops: ["2", "4 (A, B, AB, O)", "6", "10"]},
+        {q: "Which blood group is the 'Universal Donor'?", a: "O negative", ops: ["AB positive", "O negative", "A positive", "B negative"]},
+        {q: "Which blood group is the 'Universal Recipient'?", a: "AB positive", ops: ["O negative", "AB positive", "A negative", "B positive"]},
+        {q: "Which organ pumps blood to the whole body?", a: "Heart", ops: ["Lungs", "Heart", "Kidney", "Stomach"]},
+        {q: "Which organ filters waste from the blood?", a: "Kidney", ops: ["Liver", "Kidney", "Heart", "Brain"]},
+        {q: "Which organ is responsible for breathing?", a: "Lungs", ops: ["Stomach", "Lungs", "Kidney", "Heart"]},
+        {q: "Which organ is primarily for digestion?", a: "Stomach", ops: ["Brain", "Stomach", "Heart", "Lungs"]},
+        {q: "Which organ is responsible for thinking?", a: "Brain", ops: ["Heart", "Brain", "Liver", "Lungs"]},
+        {q: "Insulin hormone controls what in the body?", a: "Blood sugar", ops: ["Height", "Blood sugar", "Hair growth", "Sleep"]},
+        {q: "Which vitamin is very important for eye health?", a: "Vitamin A", ops: ["Vitamin C", "Vitamin A", "Vitamin K", "Vitamin B"]},
+        {q: "Which vitamin is essential for strong bones?", a: "Vitamin D", ops: ["Vitamin D", "Vitamin A", "Vitamin E", "Vitamin C"]},
+        {q: "Which vitamin helps in blood clotting?", a: "Vitamin K", ops: ["Vitamin K", "Vitamin D", "Vitamin B", "Vitamin A"]},
+        {q: "Which vitamin helps boost immunity?", a: "Vitamin C", ops: ["Vitamin C", "Vitamin D", "Vitamin K", "Vitamin A"]},
+        {q: "What is the name of the largest artery in the body?", a: "Aorta", ops: ["Aorta", "Capillary", "Vein", "Nerve"]},
+        {q: "Which are the smallest blood vessels?", a: "Capillaries", ops: ["Arteries", "Veins", "Capillaries", "Aorta"]},
+        {q: "Blood carries which of these to the cells?", a: "Oxygen & nutrients", ops: ["Oxygen & nutrients", "Waste only", "Carbon dioxide only", "None"]},
+        {q: "What is the average lifespan of Red Blood Cells (RBCs)?", a: "120 days", ops: ["10 days", "120 days", "1 year", "Lifetime"]},
+        {q: "Which cells fight against infections in the body?", a: "White blood cells", ops: ["Red blood cells", "White blood cells", "Platelets", "Nerve cells"]},
+        {q: "Which blood component helps in blood clotting?", a: "Platelets", ops: ["RBCs", "Platelets", "Plasma", "WBCs"]},
+        {q: "What is the approximate normal human pulse rate?", a: "72/min approx", ops: ["100/min", "72/min approx", "50/min", "120/min"]},
+        {q: "Which is the largest part of the human brain?", a: "Cerebrum", ops: ["Cerebellum", "Cerebrum", "Medulla", "Spinal cord"]},
+        {q: "How many bones are in the adult human skeleton?", a: "206", ops: ["300", "206", "208", "210"]},
+        {q: "The study of medicines and their effects is?", a: "Pharmacology", ops: ["Pharmacology", "Pathology", "History", "Botany"]}
+    ]   , 
+"Earth Science": [
+        {q: "What is the study of Earth called?", a: "Earth Science", ops: ["Earth Science", "Biology", "Astronomy", "Chemistry"]},
+        {q: "Which is the outermost layer of the Earth?", a: "Crust", ops: ["Mantle", "Core", "Crust", "Atmosphere"]},
+        {q: "Which is the middle layer of the Earth?", a: "Mantle", ops: ["Crust", "Mantle", "Core", "Magma"]},
+        {q: "Which is the innermost layer of the Earth?", a: "Core", ops: ["Core", "Mantle", "Crust", "Lava"]},
+        {q: "What is the study of rocks called?", a: "Petrology", ops: ["Petrology", "Seismology", "Pedology", "Biology"]},
+        {q: "What is the study of earthquakes called?", a: "Seismology", ops: ["Meteorology", "Seismology", "Geography", "Petrology"]},
+        {q: "Which instrument measures earthquakes?", a: "Seismograph", ops: ["Barometer", "Seismograph", "Thermometer", "Anemometer"]},
+        {q: "On which scale is the magnitude of an earthquake measured?", a: "Richter scale", ops: ["Celsius scale", "Richter scale", "Gram scale", "Meter scale"]},
+        {q: "Molten rock found inside the Earth is called?", a: "Magma", ops: ["Lava", "Magma", "Coal", "Sludge"]},
+        {q: "Molten rock that reaches outside the Earth's surface is?", a: "Lava", ops: ["Magma", "Lava", "Stone", "Ash"]},
+        {q: "What is the study of soil called?", a: "Pedology", ops: ["Pedology", "Petrology", "Biology", "Ecology"]},
+        {q: "Which is known as the hardest rock?", a: "Diamond rock", ops: ["Granite", "Marble", "Diamond rock", "Sandstone"]},
+        {q: "Granite is an example of which type of rock?", a: "Igneous rock", ops: ["Sedimentary", "Metamorphic", "Igneous rock", "None"]},
+        {q: "Sandstone is an example of which type of rock?", a: "Sedimentary rock", ops: ["Sedimentary rock", "Igneous", "Metamorphic", "Volcanic"]},
+        {q: "Marble is an example of which type of rock?", a: "Metamorphic rock", ops: ["Igneous", "Sedimentary", "Metamorphic rock", "Glass"]},
+        {q: "Which is the largest ocean on Earth?", a: "Pacific Ocean", ops: ["Indian", "Atlantic", "Pacific Ocean", "Arctic"]},
+        {q: "Which is the highest mountain in the world?", a: "Mount Everest", ops: ["K2", "Mount Everest", "Mount Abu", "Alps"]},
+        {q: "Which is the longest river in the world?", a: "Nile", ops: ["Ganga", "Nile", "Amazon", "Mississippi"]},
+        {q: "Which is the largest hot desert in the world?", a: "Sahara", ops: ["Thar", "Gobi", "Sahara", "Kalahari"]},
+        {q: "How much of the Earth's surface is covered by water?", a: "71%", ops: ["50%", "71%", "80%", "29%"]},
+        {q: "Approximate age of the Earth is?", a: "4.5 billion years", ops: ["1 billion years", "4.5 billion years", "10 billion years", "2024 years"]},
+        {q: "Movement of Earth's large plates is called?", a: "Plate tectonics", ops: ["Plate tectonics", "Earthquake", "Landslide", "Tides"]},
+        {q: "Volcanic eruptions primarily cause the flow of?", a: "Lava flow", ops: ["Water flow", "Lava flow", "Ice flow", "Air flow"]},
+        {q: "Earth completes one rotation on its axis in?", a: "24 hours", ops: ["12 hours", "24 hours", "365 days", "1 month"]},
+        {q: "Earth completes one revolution around the Sun in?", a: "365 days", ops: ["24 hours", "365 days", "30 days", "100 days"]},
+        {q: "Which is the Earth's only natural satellite?", a: "Moon", ops: ["Sun", "Moon", "Mars", "Sputnik"]},
+        {q: "What is the tilt of Earth's axis?", a: "23.5°", ops: ["90°", "0°", "23.5°", "45°"]},
+        {q: "Soil is primarily made from?", a: "Weathered rocks", ops: ["Plastic", "Weathered rocks", "Metal", "Glass"]},
+        {q: "What is the study of weather called?", a: "Meteorology", ops: ["Biology", "Meteorology", "Astrology", "Seismology"]},
+        {q: "Long-term weather patterns are called?", a: "Climate", ops: ["Season", "Climate", "Forecast", "Storm"]},
+        {q: "Which instrument measures wind speed?", a: "Anemometer", ops: ["Rain gauge", "Anemometer", "Barometer", "Hygrometer"]},
+        {q: "Which instrument measures the amount of rainfall?", a: "Rain gauge", ops: ["Rain gauge", "Scale", "Seismograph", "Compass"]},
+        {q: "Earth's magnetic field protects us from?", a: "Solar radiation", ops: ["Rain", "Solar radiation", "Wind", "Cold"]},
+        {q: "How many main layers are in Earth's atmosphere?", a: "5", ops: ["3", "5", "7", "10"]},
+        {q: "Which is the lowest layer of the atmosphere?", a: "Troposphere", ops: ["Stratosphere", "Troposphere", "Mesosphere", "Exosphere"]},
+        {q: "In which layer is the Ozone layer found?", a: "Stratosphere", ops: ["Troposphere", "Stratosphere", "Thermosphere", "None"]},
+        {q: "Which is the hottest layer of the atmosphere?", a: "Thermosphere", ops: ["Mesosphere", "Thermosphere", "Troposphere", "Core"]},
+        {q: "Which is the coldest layer of the atmosphere?", a: "Mesosphere", ops: ["Mesosphere", "Stratosphere", "Troposphere", "Exosphere"]},
+        {q: "In which layer do Auroras (lights) occur?", a: "Thermosphere", ops: ["Troposphere", "Thermosphere", "Crust", "Mantle"]},
+        {q: "The rise and fall of ocean water is called?", a: "Tides", ops: ["Waves", "Tides", "Currents", "Tsunami"]},
+        {q: "Tides are primarily caused by the gravity of?", a: "Moon", ops: ["Sun", "Moon", "Mars", "Earth's core"]},
+        {q: "A Tsunami is usually caused by an?", a: "Underwater earthquake", ops: ["Storm", "Underwater earthquake", "Wind", "Heavy rain"]},
+        {q: "A glacier is a large mass of moving?", a: "Ice", ops: ["Water", "Ice", "Mud", "Rocks"]},
+        {q: "Which region has the largest glaciers?", a: "Antarctica", ops: ["Africa", "Sahara", "Antarctica", "Australia"]},
+        {q: "Which is a major source of freshwater?", a: "Rivers", ops: ["Oceans", "Rivers", "Salt lakes", "Puddles"]},
+        {q: "Groundwater is stored in underground layers called?", a: "Aquifers", ops: ["Caves", "Aquifers", "Tunnels", "Pipes"]},
+        {q: "Fossils are most commonly found in which rocks?", a: "Sedimentary rocks", ops: ["Igneous", "Sedimentary rocks", "Metamorphic", "Lava"]},
+        {q: "What is the study of fossils called?", a: "Paleontology", ops: ["Paleontology", "Petrology", "History", "Botany"]},
+        {q: "Quartz is an example of a?", a: "Mineral", ops: ["Metal", "Mineral", "Gas", "Liquid"]},
+        {q: "Coal is an example of a?", a: "Natural resource", ops: ["Artificial product", "Natural resource", "Planet", "Gas"]}
+    ],
+"Biotechnology": [
+        {q: "The study of combining biology and technology is?", a: "Biotechnology", ops: ["Biotechnology", "Biochemistry", "Bionics", "Bio-physics"]},
+        {q: "What is the full form of DNA?", a: "Deoxyribonucleic Acid", ops: ["Ribonucleic Acid", "Deoxyribonucleic Acid", "Deoxy-Nitrogen Acid", "None"]},
+        {q: "What is the full form of RNA?", a: "Ribonucleic Acid", ops: ["Ribonucleic Acid", "Real Nuclear Acid", "Rapid Nitro Acid", "Deoxyribose"]},
+        {q: "The basic unit of heredity/genetics is?", a: "Gene", ops: ["Cell", "Gene", "Protein", "Blood"]},
+        {q: "Who discovered the structure of DNA?", a: "Watson & Crick", ops: ["Newton", "Watson & Crick", "Darwin", "Louis Pasteur"]},
+        {q: "What does GMO stand for?", a: "Genetically Modified Organism", ops: ["General Model Organism", "Genetically Modified Organism", "Green Modern Organic", "None"]},
+        {q: "The study of genes and heredity is?", a: "Genetics", ops: ["Genetics", "Cytology", "Zoology", "Ecology"]},
+        {q: "The process of copying DNA is called?", a: "Replication", ops: ["Transcription", "Translation", "Replication", "Mutation"]},
+        {q: "The process of making RNA from DNA is?", a: "Transcription", ops: ["Transcription", "Translation", "Digestion", "Cloning"]},
+        {q: "The process of making protein from RNA is?", a: "Translation", ops: ["Translation", "Transcription", "Fermentation", "Synthesis"]},
+        {q: "Which tool is used to cut DNA at specific sites?", a: "Restriction enzyme", ops: ["Laser", "Restriction enzyme", "Micro-knife", "Polymerase"]},
+        {q: "A DNA molecule used as a carrier for genetic material is?", a: "Vector", ops: ["Vector", "Host", "Driver", "Pilot"]},
+        {q: "The circular DNA ring found in bacteria is?", a: "Plasmid", ops: ["Nucleus", "Plasmid", "Mitochondria", "Ribosome"]},
+        {q: "Another name for genetic modification is?", a: "Gene engineering", ops: ["Gene engineering", "Tissue culture", "Hybridization", "None"]},
+        {q: "Who was the first cloned animal?", a: "Dolly the sheep", ops: ["Laika the dog", "Dolly the sheep", "Mickey the mouse", "Charlie the monkey"]},
+        {q: "The study of microscopic organisms is?", a: "Microbiology", ops: ["Microbiology", "Botany", "Astronomy", "Physics"]},
+        {q: "Useful bacteria found in milk is?", a: "Lactobacillus", ops: ["E. coli", "Lactobacillus", "Salmonella", "Rhizobium"]},
+        {q: "The process by which yogurt is formed is?", a: "Fermentation", ops: ["Evaporation", "Fermentation", "Distillation", "Freezing"]},
+        {q: "Which organism is used for alcohol fermentation?", a: "Yeast", ops: ["Yeast", "Algae", "Virus", "Mushroom"]},
+        {q: "Modern vaccines are often made using?", a: "Biotechnology", ops: ["Chemicals only", "Biotechnology", "Ancient herbs", "None"]},
+        {q: "How is human insulin mass-produced today?", a: "Genetic engineering", ops: ["From plants", "Genetic engineering", "From sea water", "From coal"]},
+        {q: "Crops that are improved using biotech are called?", a: "GM crops", ops: ["Natural crops", "GM crops", "Wild crops", "Old crops"]},
+        {q: "Example of a pest-resistant crop?", a: "Bt cotton", ops: ["Bt cotton", "Wild rose", "Brown rice", "Regular wheat"]},
+        {q: "The study of cells is called?", a: "Cell biology", ops: ["Cell biology", "Histology", "Genetics", "Anatomy"]},
+        {q: "What is the primary genetic material in a cell?", a: "DNA", ops: ["Protein", "DNA", "Water", "Glucose"]},
+        {q: "Human Genome Project was started to study?", a: "Human DNA", ops: ["Human DNA", "Plant cells", "Bacterial growth", "Animal behavior"]},
+        {q: "What does cloning mean?", a: "Making identical copy", ops: ["Making a hybrid", "Making identical copy", "Changing species", "None"]},
+        {q: "Which medicine is a famous biotech product?", a: "Insulin", ops: ["Aspirin", "Insulin", "Cough syrup", "Paracetamol"]},
+        {q: "Method of growing plants from a small tissue?", a: "Tissue culture", ops: ["Farming", "Tissue culture", "Mining", "Irrigation"]},
+        {q: "Cells that have the power to develop into any cell type?", a: "Stem cells", ops: ["Blood cells", "Stem cells", "Skin cells", "Muscle cells"]},
+        {q: "DNA fingerprinting is primarily used for?", a: "Identification", ops: ["Cooking", "Identification", "Painting", "Singing"]},
+        {q: "Which science uses DNA analysis for solving crimes?", a: "Forensic science", ops: ["Geology", "Forensic science", "Economics", "Astrology"]},
+        {q: "A vessel used for growing large amounts of cells?", a: "Bioreactor", ops: ["Beaker", "Bioreactor", "Test tube", "Flask"]},
+        {q: "Which is an example of a biofuel?", a: "Ethanol", ops: ["Coal", "Ethanol", "Petrol", "LPG"]},
+        {q: "Which bacteria acts as a biofertilizer?", a: "Rhizobium", ops: ["Virus", "Rhizobium", "Fungi", "Yeast"]},
+        {q: "Example of a genetic disease?", a: "Hemophilia", ops: ["Malaria", "Hemophilia", "Cold", "Typhoid"]},
+        {q: "Down syndrome is caused by?", a: "Extra chromosome", ops: ["Bacteria", "Extra chromosome", "Virus", "Lack of sleep"]},
+        {q: "How many chromosomes do humans have?", a: "46", ops: ["46", "23", "48", "50"]},
+        {q: "How many pairs of chromosomes in humans?", a: "23 pairs", ops: ["23 pairs", "46 pairs", "20 pairs", "10 pairs"]},
+        {q: "Which pair of chromosomes determines a Male?", a: "XY", ops: ["XX", "XY", "YY", "XO"]},
+        {q: "Which pair of chromosomes determines a Female?", a: "XX", ops: ["XX", "XY", "YY", "XO"]},
+        {q: "Biotech's use in cleaning the environment is?", a: "Bioremediation", ops: ["Pollution", "Bioremediation", "Deforestation", "None"]},
+        {q: "Example of a successful clone?", a: "Dolly sheep", ops: ["Mickey mouse", "Dolly sheep", "Snoopy dog", "None"]},
+        {q: "Genetic testing is done to check for?", a: "DNA mutations", ops: ["Blood group only", "DNA mutations", "Weight", "Height"]},
+        {q: "Treating a disease by replacing faulty genes is?", a: "Gene therapy", ops: ["Surgery", "Gene therapy", "Massage", "Acupuncture"]},
+        {q: "Proteins are made up of long chains of?", a: "Amino acids", ops: ["Sugars", "Amino acids", "Fats", "Vitamins"]},
+        {q: "A common lab tool for amplifying DNA is?", a: "PCR", ops: ["Microscope", "PCR", "Telescope", "Stethoscope"]},
+        {q: "What is the full form of PCR?", a: "Polymerase Chain Reaction", ops: ["Protein Check Rate", "Polymerase Chain Reaction", "Private Cell Record", "None"]}
+    ],
+    "Space Science": [
+        {q: "Study of space is called?", a: "Space Science", ops: ["Space Science", "Astrology", "Geology", "Biology"]},
+        {q: "Which was the first artificial satellite?", a: "Sputnik 1", ops: ["Aryabhata", "Sputnik 1", "Apollo 11", "Explorer 1"]},
+        {q: "Who was the first human in space?", a: "Yuri Gagarin", ops: ["Neil Armstrong", "Yuri Gagarin", "Rakesh Sharma", "Buzz Aldrin"]},
+        {q: "Who was the first woman in space?", a: "Valentina Tereshkova", ops: ["Kalpana Chawla", "Valentina Tereshkova", "Sunita Williams", "Sally Ride"]},
+        {q: "Who was the first man to walk on the Moon?", a: "Neil Armstrong", ops: ["Neil Armstrong", "Yuri Gagarin", "Elon Musk", "Rakesh Sharma"]},
+        {q: "In which year did the first Moon landing happen?", a: "1969", ops: ["1965", "1969", "1971", "1962"]},
+        {q: "What is the name of the Indian space agency?", a: "ISRO", ops: ["NASA", "ISRO", "ESA", "JAXA"]},
+        {q: "What is the name of the US space agency?", a: "NASA", ops: ["ISRO", "NASA", "Roscosmos", "CNSA"]},
+        {q: "Vehicle used for launching satellites is called?", a: "Launch vehicle", ops: ["Space Car", "Launch vehicle", "Jet", "Aero-bus"]},
+        {q: "Which is a famous Indian launch rocket?", a: "PSLV", ops: ["PSLV", "Falcon 9", "Saturn V", "Atlas"]},
+        {q: "Height of Geostationary satellite orbit?", a: "36,000 km", ops: ["10,000 km", "36,000 km", "2,000 km", "50,000 km"]},
+        {q: "Indian satellite used for communication?", a: "INSAT", ops: ["INSAT", "IRS", "Cartosat", "Mangalyaan"]},
+        {q: "Example of a weather satellite?", a: "METEOSAT", ops: ["Hubble", "METEOSAT", "GPS", "Sputnik"]},
+        {q: "Satellite system used for navigation?", a: "GPS", ops: ["GLONASS", "GPS", "NavIC", "All of these"]},
+        {q: "What is the Indian navigation system called?", a: "NavIC", ops: ["GPS", "NavIC", "Gagan", "Compass"]},
+        {q: "What was India's Mars mission called?", a: "Mangalyaan", ops: ["Mangalyaan", "Chandrayaan", "Aditya L1", "Gaganyaan"]},
+        {q: "Which country launched the Chandrayaan mission?", a: "India", ops: ["USA", "Russia", "India", "China"]},
+        {q: "Which was the first space station?", a: "Salyut 1", ops: ["ISS", "Salyut 1", "Skylab", "Tiangong"]},
+        {q: "Which is a famous space telescope?", a: "Hubble", ops: ["Hubble", "Galileo", "Newton", "Spitzer"]},
+        {q: "Which is the new powerful space telescope?", a: "James Webb", ops: ["James Webb", "Hubble", "Kepler", "TESS"]},
+        {q: "Example of a Space shuttle?", a: "Atlantis", ops: ["Atlantis", "Sputnik", "PSLV", "Vostok"]},
+        {q: "Space suit protects astronauts from?", a: "Vacuum", ops: ["Vacuum", "Rain", "Wind", "Dust"]},
+        {q: "Where do astronauts live in space?", a: "Space station", ops: ["Moon", "Space station", "Rocket", "Satellite"]},
+        {q: "What does 'Space debris' mean?", a: "Broken satellites", ops: ["Star dust", "Broken satellites", "Alien rocks", "Comet tail"]},
+        {q: "Main purpose of artificial satellites?", a: "Communication", ops: ["Tourism", "Communication", "Cooking", "Mining"]},
+        {q: "Example of a natural satellite?", a: "Moon", ops: ["Moon", "INSAT", "Sputnik", "Aryabhata"]},
+        {q: "Robot sent to explore planets is a?", a: "Space probe", ops: ["Jet", "Space probe", "Rocket", "Shuttle"]},
+        {q: "Example of a Mars rover?", a: "Perseverance", ops: ["Pragyan", "Perseverance", "Vikram", "Sputnik"]},
+        {q: "What is the name of India's Moon rover?", a: "Pragyan", ops: ["Pragyan", "Vikram", "Rover X", "Pushpak"]},
+        {q: "Chandrayaan-3 landing year?", a: "2023", ops: ["2022", "2023", "2024", "2021"]},
+        {q: "Which is the largest space station?", a: "ISS", ops: ["Mir", "ISS", "Salyut", "Tiangong"]},
+        {q: "Full form of ISS?", a: "International Space Station", ops: ["Indian Space Station", "International Space Station", "Internal Space System", "None"]},
+        {q: "Example of rocket fuel?", a: "Liquid hydrogen", ops: ["Petrol", "Liquid hydrogen", "Diesel", "Kerosene"]},
+        {q: "Escape velocity of Earth?", a: "11.2 km/s", ops: ["9.8 km/s", "11.2 km/s", "15 km/s", "5 km/s"]},
+        {q: "Path of a planet around the Sun is?", a: "Orbit", ops: ["Orbit", "Circle", "Highway", "Line"]},
+        {q: "Main satellite launch site in India?", a: "Sriharikota", ops: ["Mumbai", "Sriharikota", "Delhi", "Bangalore"]},
+        {q: "Satellite communication uses which waves?", a: "Radio waves", ops: ["Sound waves", "Radio waves", "Water waves", "Light waves"]},
+        {q: "Place where astronauts train?", a: "Space center", ops: ["Gym", "Space center", "Airport", "School"]},
+        {q: "Vehicle for space travel?", a: "Rocket", ops: ["Airplane", "Rocket", "Helicopter", "Submarine"]},
+        {q: "Exploring other planets is called?", a: "Space missions", ops: ["Picnic", "Space missions", "Hiking", "Voyage"]},
+        {q: "Satellite used for maps and tracking?", a: "Remote sensing satellite", ops: ["Weather satellite", "Remote sensing satellite", "TV satellite", "Spy satellite"]},
+        {q: "A famous space tourism company?", a: "SpaceX", ops: ["Air India", "SpaceX", "NASA", "Uber Space"]},
+        {q: "Who is the founder of SpaceX?", a: "Elon Musk", ops: ["Bill Gates", "Elon Musk", "Jeff Bezos", "Steve Jobs"]},
+        {q: "Who is the founder of Blue Origin?", a: "Jeff Bezos", ops: ["Elon Musk", "Jeff Bezos", "Mark Zuckerberg", "Ratan Tata"]},
+        {q: "Which was the first reusable rocket?", a: "Falcon 9", ops: ["PSLV", "Falcon 9", "Ariane 5", "Saturn V"]},
+        {q: "What type of galaxy is the Milky Way?", a: "Spiral galaxy", ops: ["Elliptical", "Spiral galaxy", "Irregular", "Square"]},
+        {q: "Approximate age of the Universe?", a: "13.8 billion years", ops: ["5 billion years", "13.8 billion years", "100 billion years", "1 billion years"]},
+        {q: "Asteroid belt is located between?", a: "Mars & Jupiter", ops: ["Earth & Mars", "Mars & Jupiter", "Jupiter & Saturn", "Venus & Earth"]},
+        {q: "Comet's tail is made of?", a: "Gas & dust", ops: ["Fire", "Gas & dust", "Ice only", "Rocks"]},
+        {q: "What does Space Science study?", a: "Universe", ops: ["Plants", "Universe", "Insects", "Only Earth"]}
+    ],};
+
+let user = { name: "", email: "", xp: 0, tests: 0 };
+let activeQs = [];
+let currentIndex = 0;
+let score = 0;
+
+// Auth Logic
+function handleAuth() {
+    const name = document.getElementById('reg-name').value;
+    const email = document.getElementById('reg-email').value;
+    if(name && email) {
+        user.name = name;
+        user.email = email;
+        document.getElementById('auth-page').classList.add('hidden');
+        document.getElementById('portal-page').classList.remove('hidden');
+        document.getElementById('greet-user').innerText = `Namaste, ${name.split(' ')[0]}!`;
+        document.getElementById('user-info').innerText = email;
+        loadDashboard();
+    } else { alert("Please fill all details!"); }
+}
+
+// Dashboard
+function loadDashboard() {
+    const grid = document.getElementById('cat-grid');
+    grid.innerHTML = "";
+    Object.keys(masterData).forEach(cat => {
+        grid.innerHTML += `<div class="card" onclick="openCategory('${cat}')"><h3>${cat}</h3><small>50+ Topics</small></div>`;
+    });
+    grid.innerHTML += `<div class="card mix-card" onclick="openCategory('Mix')"><h3>🔀 Mix Subject Mega Quiz</h3><small>Random Questions</small></div>`;
+}
+
+// Category Flow
+function openCategory(cat) {
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('view-section').classList.remove('hidden');
+    document.getElementById('learn-mode').classList.remove('hidden');
+    document.getElementById('quiz-mode').classList.add('hidden');
+    document.getElementById('result-mode').classList.add('hidden');
+    document.getElementById('active-cat-name').innerText = cat;
+
+    if(cat === 'Mix') {
+        activeQs = [];
+        Object.values(masterData).forEach(arr => activeQs = [...activeQs, ...arr]);
+    } else {
+        activeQs = masterData[cat] || [];
+    }
+
+    const sm = document.getElementById('study-material');
+    sm.innerHTML = activeQs.map(q => `<p>🔹 <b>${q.q}</b><br><span style="color:var(--success)">Ans: ${q.a}</span></p>`).join('<hr style="border:0.5px solid #eee">');
+}
+
+// Quiz Logic
+function initiateQuiz() {
+    document.getElementById('learn-mode').classList.add('hidden');
+    document.getElementById('quiz-mode').classList.remove('hidden');
+    currentIndex = 0; score = 0;
+    // Shuffle and pick 20 (or max available)
+    activeQs = activeQs.sort(() => 0.5 - Math.random()).slice(0, 20);
+    renderQuestion();
+}
+
+function renderQuestion() {
+    if(currentIndex >= activeQs.length) return finalizeResult();
+    
+    const q = activeQs[currentIndex];
+    document.getElementById('feedback-box').innerText = "";
+    document.getElementById('q-text').innerText = q.q;
+    document.getElementById('q-progress').innerText = `Question ${currentIndex+1} / ${activeQs.length}`;
+    
+    const area = document.getElementById('opt-grid');
+    area.innerHTML = "";
+    q.ops.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = "option-btn";
+        btn.innerText = opt;
+        btn.onclick = () => validateAnswer(btn, opt, q.a);
+        area.appendChild(btn);
+    });
+}
+
+function validateAnswer(btn, selected, correct) {
+    const btns = document.querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+
+    if(selected === correct) {
+        btn.classList.add('correct');
+        document.getElementById('feedback-box').innerHTML = "<span style='color:var(--success)'>✨ Awesome! Cheer Up!</span>";
+        score++;
+    } else {
+        btn.classList.add('wrong');
+        document.getElementById('feedback-box').innerHTML = `<span style='color:var(--danger)'>Good Try! Sahi: ${correct}</span>`;
+    }
+
+    setTimeout(() => {
+        currentIndex++;
+        renderQuestion();
+    }, 1500);
+}
+
+function finalizeResult() {
+    document.getElementById('quiz-mode').classList.add('hidden');
+    document.getElementById('result-mode').classList.remove('hidden');
+    
+    const total = activeQs.length;
+    const perc = (score / total) * 100;
+    document.getElementById('res-correct').innerText = score;
+    document.getElementById('res-wrong').innerText = total - score;
+    
+    let title = ""; let emoji = "";
+    if(perc >= 80) { title = "Awesome! You're a Genius"; emoji = "🏆"; }
+    else if(perc >= 50) { title = "Good Job! Keep Learning"; emoji = "⭐"; }
+    else { title = "Good Try! Don't Give Up"; emoji = "📚"; }
+    
+    document.getElementById('res-title').innerText = title;
+    document.getElementById('res-emoji').innerText = emoji;
+
+    // Update Progress Bar
+    user.xp = Math.min(user.xp + 15, 100);
+    document.getElementById('prog-bar').style.width = user.xp + "%";
+    document.getElementById('prog-percent').innerText = user.xp + "%";
+    document.getElementById('prog-msg').innerText = "Shabaash! Aapka gyan badh raha hai.";
+}
+
+function exitToHome() {
+    document.getElementById('view-section').classList.add('hidden');
+    document.getElementById('dashboard').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
